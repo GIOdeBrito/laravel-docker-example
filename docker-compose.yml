@@ -1,0 +1,12 @@
+services:
+    main:
+        container_name: laravel-example-main
+        build:
+            context: .
+            dockerfile: Dockerfile
+        volumes:
+            - ./src:/var/www/html/laravel-example
+            - ./apache2/000-default.conf:/etc/apache2/sites-available/000-default.conf
+        ports:
+            - "3000:80"
+        tty: true
