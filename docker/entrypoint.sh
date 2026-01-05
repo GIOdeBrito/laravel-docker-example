@@ -9,8 +9,24 @@ if [ ! -d vendor ]; then
 	php composer.phar install --working-dir=./laravel-example/
 fi
 
-# Set permissions for Symfony and Laravel
-chown -R www-data:www-data /var/www/html/laravel-example/storage /var/www/html/laravel-example/
+# If the .env file does not exist
+# then we create a new one
+if [ ! -f .env ]; then 
+	cd ./laravel-example && cp .env.example .env
+	
+	# We tell artisan to configure an
+	# encryption key for our application
+	php artisan key:generate
+	php artisan config:cache
+fi
+
+# If database does not exist
+# we create a new one
+if [ ! -f database/database.sqlite ]; then
+	touch /var/www/html/laravel-example/database/database.sqlite
+	
+	php /var/www/html/laravel-example/artisan migrate
+fi
 
 # Start Apache / PHP-FPM
 exec "$@"
